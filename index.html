@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pagal_YT_Mart</title>
+<style>
+/* ----- Reset & Root Variables ----- */
+:root {
+  --primary:#0ea5a4;
+  --dark:#0f172a;
+  --muted:#6b7280;
+  --card:#0b1220;
+  --radius:12px;
+  --max-width:1200px;
+  font-family: 'Inter', sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:#f1f5f9; color:#111;}
+a{text-decoration:none; color:var(--primary);}
+img{max-width:100%; display:block;}
+.container{max-width:var(--max-width); margin:0 auto; padding:16px;}
+header{background:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 4px rgba(0,0,0,0.1); position:sticky; top:0; z-index:100;}
+.nav-links{display:flex; gap:12px; align-items:center;}
+.nav-links button, .nav-links a{padding:6px 12px; border-radius:6px; border:none; cursor:pointer;}
+.nav-links button:hover, .nav-links a:hover{background:#e0f2f1;}
+.logo{font-size:24px; font-weight:bold; color:var(--primary);}
+.search-bar input{padding:6px 12px; border-radius:6px; border:1px solid #ccc; width:200px;}
+.hero{background:#0ea5a4; color:#fff; padding:40px; border-radius:12px; margin:16px 0; display:flex; justify-content:space-between; align-items:center;}
+.hero img{max-width:400px; border-radius:12px;}
+.product-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:16px;}
+.card{background:#fff; border-radius:12px; padding:12px; box-shadow:0 2px 6px rgba(0,0,0,0.1); position:relative;}
+.card img{border-radius:12px;}
+.badge{position:absolute; top:10px; left:10px; background:red; color:#fff; padding:2px 6px; font-size:12px; border-radius:6px; font-weight:bold;}
+.card h3{font-size:16px; margin:8px 0 4px;}
+.card p{margin:4px 0; color:#555; font-size:14px;}
+.card button{margin-top:8px; width:100%; background:var(--primary); color:#fff; border:none; padding:6px; border-radius:6px; cursor:pointer;}
+.card button:hover{background:#059ca0;}
+.cart-sidebar{position:fixed; top:0; right:-400px; width:350px; height:100%; background:#fff; box-shadow:-2px 0 6px rgba(0,0,0,0.2); padding:16px; overflow-y:auto; transition:0.3s; z-index:200;}
+.cart-sidebar h2{margin-bottom:16px;}
+.cart-item{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+.cart-item img{width:60px; height:60px; border-radius:6px;}
+.cart-item-details{flex:1; margin-left:8px;}
+.cart-item-details p{margin:2px 0; font-size:14px;}
+.cart-total{font-weight:bold; margin-top:16px;}
+footer{background:#111; color:#fff; text-align:center; padding:16px; margin-top:24px; border-radius:12px;}
+.category-filter{margin:16px 0; display:flex; gap:12px; flex-wrap:wrap;}
+.category-filter button{padding:6px 12px; border:none; border-radius:6px; cursor:pointer; background:#e0f2f1;}
+.category-filter button.active{background:var(--primary); color:#fff;}
+@media(max-width:600px){
+  .hero{flex-direction:column; text-align:center;}
+  .hero img{max-width:100%; margin-top:16px;}
+}
+</style>
+</head>
+<body>
+<header class="container">
+  <div class="logo">Pagal_YT_Mart</div>
+  <div class="search-bar"><input type="text" placeholder="Search products..."></div>
+  <div class="nav-links">
+    <button id="loginBtn">Login</button>
+    <button id="signupBtn">Signup</button>
+    <button id="cartBtn">Cart (<span id="cartCount">0</span>)</button>
+  </div>
+</header><section class="container hero">
+  <div>
+    <h1>Welcome to Pagal_YT_Mart!</h1>
+    <p>Get the best products at huge discounts. Up to 70% OFF!</p>
+  </div>
+  <img src="https://picsum.photos/400/300?random=1" alt="hero-banner">
+</section><section class="container">
+  <div class="category-filter" id="categoryFilter">
+    <button class="active" data-cat="all">All</button>
+    <button data-cat="phones">Phones</button>
+    <button data-cat="laptops">Laptops</button>
+    <button data-cat="headphones">Headphones</button>
+    <button data-cat="accessories">Accessories</button>
+    <button data-cat="clothing">Clothing</button>
+    <button data-cat="appliances">Appliances</button>
+  </div>
+  <div class="product-grid" id="productGrid">
+    <!-- Products will be injected here by JS -->
+  </div>
+</section><div class="cart-sidebar" id="cartSidebar">
+  <h2>Your Cart</h2>
+  <div id="cartItems"></div>
+  <div class="cart-total">Total: ₹<span id="cartTotal">0</span></div>
+  <button onclick="closeCart()" style="margin-top:12px;width:100%;padding:8px;background:red;color:#fff;border:none;border-radius:6px;cursor:pointer;">Close Cart</button>
+</div><footer>© 2025 Pagal_YT_Mart • All Rights Reserved</footer><script>
+// --- Product Data ---
+const products=[
+  {id:1,name:"iPhone 14",category:"phones",price:100000,img:"https://picsum.photos/200/200?random=11"},
+  {id:2,name:"Samsung Galaxy S23",category:"phones",price:80000,img:"https://picsum.photos/200/200?random=12"},
+  {id:3,name:"OnePlus 12",category:"phones",price:60000,img:"https://picsum.photos/200/200?random=13"},
+  {id:4,name:"MacBook Pro",category:"laptops",price:180000,img:"https://picsum.photos/200/200?random=21"},
+  {id:5,name:"Dell XPS 13",category:"laptops",price:120000,img:"https://picsum.photos/200/200?random=22"},
+  {id:6,name:"Sony WH-1000XM5",category:"headphones",price:25000,img:"https://picsum.photos/200/200?random=31"},
+  {id:7,name:"AirPods Pro",category:"headphones",price:20000,img:"https://picsum.photos/200/200?random=32"},
+  {id:8,name:"Charger Kit",category:"accessories",price:2000,img:"https://picsum.photos/200/200?random=41"},
+  {id:9,name:"Wireless Mouse",category:"accessories",price:1500,img:"https://picsum.photos/200/200?random=42"},
+  {id:10,name:"T-Shirt",category:"clothing",price:1000,img:"https://picsum.photos/200/200?random=51"},
+  {id:11,name:"Jeans",category:"clothing",price:2500,img:"https://picsum.photos/200/200?random=52"},
+  {id:12,name:"Mixer Grinder",category:"appliances",price:5000,img:"https://picsum.photos/200/200?random=61"}
+];
+
+// --- Cart ---
+let cart=[];
+function addToCart(id){
+  const prod=products.find(p=>p.id===id);
+  const exist=cart.find(c=>c.id===id);
+  if(exist){exist.qty++;} else {cart.push({...prod,qty:1});}
+  updateCart();
+  alert(`${prod.name} added to cart!`);
+}
+function updateCart(){
+  const cartItems=document.getElementById('cartItems');
+  const cartTotal=document.getElementById('cartTotal');
+  const cartCount=document.getElementById('cartCount');
+  cartItems.innerHTML='';
+  let total=0, count=0;
+  cart.forEach(item=>{
+    total+=item.price*0.3*item.qty;
+    count+=item.qty;
+    const div=document.createElement('div');
+    div.className='cart-item';
+    div.innerHTML=`<img src="${item.img}" alt="${item.name}"><div class="cart-item-details"><p>${item.name}</p><p>₹${(item.price*0.3).toFixed(0)} x ${item.qty}</p></div><button onclick="removeFromCart(${item.id})">Remove</button>`;
+    cartItems.appendChild(div);
+  });
+  cartTotal.textContent=total.toFixed(0);
+  cartCount.textContent=count;
+}
+function removeFromCart(id){
+  cart=cart.filter(c=>c.id!==id);
+  updateCart();
+}
+function openCart(){document.getElementById('cartSidebar').style.right='0';}
+function closeCart(){document.getElementById('cartSidebar').style.right='-400px';}
+
+// --- Render Products ---
+function renderProducts(cat='all'){
+  const grid=document.getElementById('productGrid');
+  grid.innerHTML='';
+  let filtered=cat==='all'?products:products.filter(p=>p.category===cat);
+  filtered.forEach(p=>{
+    const div=document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<span class="badge">70% OFF</span><img src="${p.img}" alt="${p.name}"><h3>${p.name}</h3><p>₹${(p.price*0.3).toFixed(0)} <span style="text-decoration:line-through;color:#888;">₹${p.price}</span></p><button onclick="addToCart(${p.id})">Add to Cart</button>`;
+    grid.appendChild(div);
+  });
+}
+renderProducts();
+
+// --- Category Filter ---
+const catBtns=document.querySelectorAll('#categoryFilter button');
+catBtns.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    catBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProducts(btn.dataset.cat);
+  });
+});
+
+// --- Event Listeners ---
+document.getElementById('cartBtn').addEventListener('click',openCart);
+</script></body>
+</html>
